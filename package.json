@@ -1,0 +1,10 @@
+{
+  "name": "savelinks",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SaveLinks - Visual Link Organizer, Crop Capture & Browser Link Player",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

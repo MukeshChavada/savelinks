@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaveLinks — Visual Link Library</title>
+  <link rel="stylesheet" href="library.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="../assets/icon48.png" alt="" class="logo" />
+        <div>
+          <h1>SaveLinks</h1>
+          <span id="statsLabel" class="muted-small">0 links • 0 folders</span>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-item active" data-view="ALL" type="button">
+          <span>🏠 All Links</span>
+          <span class="count" id="countAll">0</span>
+        </button>
+        <button class="nav-item" data-view="FAVORITES" type="button">
+          <span>⭐ Favorites</span>
+          <span class="count" id="countFav">0</span>
+        </button>
+        <button class="nav-item" data-view="BROKEN" type="button">
+          <span>⚠️ Broken / Check</span>
+          <span class="count" id="countBroken">0</span>
+        </button>
+        <button id="vaultNavBtn" class="nav-item vault-nav" type="button">
+          <span id="vaultNavLabel">🔒 Private Vault</span>
+          <span class="count" id="vaultStateBadge">Setup</span>
+        </button>
+      </div>
+
+      <div class="folders-head">
+        <span>FOLDERS</span>
+        <button id="newRootFolderBtn" class="mini-pill" type="button">+ Folder</button>
+      </div>
+
+      <div id="folderTree" class="folder-tree"></div>
+
+      <div class="sidebar-footer">
+        <button id="settingsBtn" class="footer-btn" type="button">⚙️ Settings &amp; Backup</button>
+        <button id="themeToggleBtn" class="footer-btn icon-only" type="button" title="Toggle Dark/Light Theme">🌗</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumbs" id="breadcrumbs">🏠 All Links</div>
+        <div class="toolbar-controls">
+          <input id="searchInput" class="search-input" type="search" placeholder="Search titles, links, mirrors, notes..." />
+          <select id="typeFilter" class="select-sm" title="Filter by media type">
+            <option value="ALL">All Types</option>
+            <option value="video">🎬 Videos</option>
+            <option value="reel">📱 Reels / Shorts</option>
+            <option value="image">🖼️ Images</option>
+            <option value="audio">🎵 Audio</option>
+            <option value="book">📚 Books / Docs</option>
+            <option value="website">🌐 Websites</option>
+          </select>
+          <select id="sortSelect" class="select-sm" title="Sort links">
+            <option value="custom">Sort: Custom</option>
+            <option value="newest">Sort: Newest</option>
+            <option value="oldest">Sort: Oldest</option>
+            <option value="title">Sort: Title A–Z</option>
+          </select>
+
+          <div class="view-group" role="group" aria-label="View mode">
+            <button class="view-btn active" data-mode="grid" type="button" title="Grid View">⊞</button>
+            <button class="view-btn" data-mode="list" type="button" title="List View">☰</button>
+            <button class="view-btn" data-mode="compact" type="button" title="Compact Text View">≡</button>
+          </div>
+
+          <button id="selectModeBtn" class="btn secondary" type="button" title="Multi-select links for bulk actions">☑️ Select</button>
+          <button id="lockVaultTopBtn" class="btn danger-soft hidden" type="button" title="Panic Lock Private Vault (Alt+L or Esc×2)">🔒 Lock Vault</button>
+          <button id="addLinkBtn" class="btn secondary" type="button">+ Add Link</button>
+          <button id="playFolderBtn" class="btn primary" type="button">▶ Play Folder</button>
+          <button id="helpBtn" class="btn secondary" type="button" title="How every feature & button works">❓ Help</button>
+        </div>
+      </header>
+
+      <div id="subfoldersBar" class="subfolders-bar hidden"></div>
+
+      <section id="reconnectBackupBanner" class="reconnect-banner hidden">
+        <span id="reconnectBackupText">📂 Local backup folder needs permission to resume auto-save after browser restart.</span>
+        <div class="pb-actions">
+          <button id="reconnectBackupBtn" class="btn primary sm" type="button">🔓 Reconnect &amp; Sync</button>
+          <button id="dismissReconnectBtn" class="btn secondary sm" type="button">Later</button>
+        </div>
+      </section>
+
+      <section id="bulkBar" class="bulk-bar hidden">
+        <div class="bulk-left">
+          <label class="bulk-check">
+            <input id="selectAllCheck" type="checkbox" />
+            <span>Select All</span>
+          </label>
+          <span id="selectedCountBadge" class="count">0 selected</span>
+        </div>
+        <div class="bulk-actions">
+          <button id="bulkPlayBtn" class="btn primary sm" type="button" disabled>▶ Play Selected</button>
+          <select id="bulkMoveFolderSelect" class="select-sm"></select>
+          <button id="bulkMoveBtn" class="btn secondary sm" type="button" disabled>📁 Move</button>
+          <button id="bulkVaultBtn" class="btn secondary sm hidden" type="button" disabled>🔒 Toggle Vault</button>
+          <button id="bulkDeleteBtn" class="btn danger-soft sm" type="button" disabled>🗑 Delete</button>
+        </div>
+      </section>
+
+      <section id="playerBanner" class="player-banner hidden">
+        <div class="pb-left">
+          <span class="pb-dot"></span>
+          <strong id="pbFolder">Folder</strong>
+          <span id="pbCount" class="pb-count">1 / 1</span>
+          <span id="pbTitle" class="pb-title">Title</span>
+        </div>
+        <div class="pb-actions">
+          <button id="pbPrevBtn" class="btn secondary sm" type="button">⏮ Prev</button>
+          <button id="pbNextBtn" class="btn primary sm" type="button">Next ⏭</button>
+          <button id="pbMirrorBtn" class="btn secondary sm hidden" type="button">↻ Mirror</button>
+          <button id="pbStopBtn" class="btn secondary sm" type="button">✕ Stop</button>
+        </div>
+      </section>
+
+      <section id="linksContainer" class="links-grid"></section>
+
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-icon">📂</div>
+        <h2 id="emptyTitle">No links in this view yet</h2>
+        <p id="emptyDesc">Click the SaveLinks extension icon on any webpage (or use + Add Link) to save URLs with images and backup mirrors.</p>
+        <button id="emptyAddBtn" class="btn primary" type="button">+ Add Your First Link</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add / Edit Link Modal -->
+  <div id="linkModal" class="modal hidden" role="dialog" aria-modal="true">
+    <form id="linkForm" class="modal-card">
+      <div class="modal-head">
+        <h2 id="linkModalTitle">Add Link</h2>
+        <button id="closeLinkModalBtn" class="icon-close" type="button">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="thumb-editor">
+          <div class="thumb-preview-lg">
+            <img id="modalThumbImg" class="hidden" alt="Preview" />
+            <span id="modalThumbEmpty" class="muted-small">No cover image</span>
+          </div>
+          <div class="thumb-editor-btns">
+            <label class="btn secondary sm file-btn">
+              📁 Upload / Replace Image
+              <input id="modalThumbFile" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="modalClearThumbBtn" class="btn secondary sm" type="button">Remove Image</button>
+            <span class="muted-small">Tip: Paste (Ctrl+V) a screenshot image right here.</span>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Title</span>
+          <input id="modalTitle" type="text" required placeholder="Descriptive title..." />
+        </label>
+
+        <label class="field">
+          <span>Primary URL</span>
+          <input id="modalUrl" type="url" required placeholder="https://..." />
+        </label>
+
+        <div class="grid-2">
+          <label class="field">
+            <span>Folder</span>
+            <select id="modalFolder"></select>
+          </label>
+          <label class="field">
+            <span>Media Type</span>
+            <select id="modalType">
+              <option value="website">🌐 Website</option>
+              <option value="video">🎬 Video</option>
+              <option value="reel">📱 Reel / Short</option>
+              <option value="image">🖼️ Image</option>
+              <option value="audio">🎵 Audio</option>
+              <option value="book">📚 Book / Doc</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="mirrors-section">
+          <div class="mirrors-head">
+            <span>Backup / Mirror Links (if primary link stops working)</span>
+            <button id="modalAddMirrorBtn" class="link-btn" type="button">+ Add Mirror</button>
+          </div>
+          <div id="modalMirrorsList" class="modal-mirrors-list"></div>
+        </div>
+
+        <div class="grid-2">
+          <label class="field">
+            <span>Tags (comma separated)</span>
+            <input id="modalTags" type="text" placeholder="tutorial, recipe, favorite" />
+          </label>
+          <div class="field">
+            <span>Options</span>
+            <div class="checks">
+              <label><input id="modalFav" type="checkbox" /> ⭐ Favorite</label>
+              <label><input id="modalBroken" type="checkbox" /> ⚠️ Broken</label>
+              <label id="modalPrivateWrap" class="hidden"><input id="modalPrivate" type="checkbox" /> 🔒 Vault</label>
+              <label id="modalMorePrivateWrap" class="hidden"><input id="modalMorePrivate" type="checkbox" /> 👻 Ghost</label>
+            </div>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Notes</span>
+          <textarea id="modalNotes" rows="2" placeholder="Optional notes or timestamps..."></textarea>
+        </label>
+
+        <div id="linkFormErr" class="err-text"></div>
+      </div>
+
+      <div class="modal-foot">
+        <button id="cancelLinkModalBtn" class="btn secondary" type="button">Cancel</button>
+        <button id="saveLinkModalBtn" class="btn primary" type="submit">Save Changes</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Folder Modal -->
+  <div id="folderModal" class="modal hidden" role="dialog" aria-modal="true">
+    <form id="folderForm" class="modal-card sm">
+      <div class="modal-head">
+        <h2 id="folderModalTitle">New Folder</h2>
+        <button id="closeFolderModalBtn" class="icon-close" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-icon-name">
+          <label class="field">
+            <span>Icon</span>
+            <input id="folderIconInput" type="text" maxlength="4" value="📁" />
+          </label>
+          <label class="field">
+            <span>Folder Name</span>
+            <input id="folderNameInput" type="text" maxlength="60" required placeholder="e.g. Tutorials" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Parent Folder</span>
+          <select id="folderParentSelect"></select>
+        </label>
+        <div id="folderFormErr" class="err-text"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="cancelFolderModalBtn" class="btn secondary" type="button">Cancel</button>
+        <button class="btn primary" type="submit">Save Folder</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Vault PIN Unlock / Recovery Modal -->
+  <div id="vaultPinModal" class="modal hidden" role="dialog" aria-modal="true">
+    <form id="vaultPinForm" class="modal-card sm">
+      <div class="modal-head">
+        <h2 id="vaultModalHeading">🔒 Unlock Private Vault</h2>
+        <button id="closeVaultModalBtn" class="icon-close" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="vaultUnlockView" class="stack">
+          <p class="muted-small">Enter your 4–8 digit PIN to access private links.</p>
+          <div id="vaultHintDisplay" class="hint-pill hidden"></div>
+          <label class="field">
+            <span>PIN Code</span>
+            <input id="unlockPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" />
+          </label>
+          <button id="showRecoverBtn" class="link-btn left-align" type="button">Forgot PIN? Recover with Recovery Key</button>
+        </div>
+
+        <div id="vaultRecoverView" class="stack hidden">
+          <p class="muted-small">Enter the 12-character Recovery Key you saved when creating your Vault, along with a new PIN.</p>
+          <label class="field">
+            <span>Recovery Key</span>
+            <input id="recoverKeyInput" type="text" placeholder="SL-XXXX-XXXX-XXXX" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>New PIN (4–8 digits)</span>
+            <input id="recoverNewPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="4–8 digits" autocomplete="off" />
+          </label>
+          <button id="backToPinBtn" class="link-btn left-align" type="button">← Back to PIN login</button>
+        </div>
+
+        <div id="vaultModalErr" class="err-text"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="cancelVaultModalBtn" class="btn secondary" type="button">Cancel</button>
+        <button id="submitVaultModalBtn" class="btn primary" type="submit">Unlock Vault</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card lg">
+      <div class="modal-head">
+        <h2>⚙️ Settings, Vault &amp; Backup</h2>
+        <button id="closeSettingsModalBtn" class="icon-close" type="button">✕</button>
+      </div>
+
+      <div class="settings-tabs">
+        <button class="s-tab active" data-stab="vault" type="button">🔒 Vault &amp; Stealth</button>
+        <button class="s-tab" data-stab="rules" type="button">⚡ Smart Rules &amp; Cropper</button>
+        <button class="s-tab" data-stab="backup" type="button">💾 Backup &amp; History</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab 1: Vault & Stealth -->
+        <div id="stab-vault" class="s-panel">
+          <div class="info-box">
+            <strong>Session-Only Lock + Recovery Key Protection</strong>
+            <p class="muted-small">
+              Your PIN is hashed locally with SHA-256 + salt, and closing the browser automatically locks the Vault. Save your Recovery Key so you can never lose access if you forget your PIN.
+            </p>
+          </div>
+
+          <form id="pinSetupForm" class="stack">
+            <div id="currentPinField" class="field hidden">
+              <span>Current PIN</span>
+              <input id="setupCurrentPin" type="password" inputmode="numeric" maxlength="8" placeholder="Current PIN" />
+            </div>
+            <div class="grid-2">
+              <label class="field">
+                <span id="newPinLabel">Set Vault PIN (4–8 digits)</span>
+                <input id="setupNewPin" type="password" inputmode="numeric" maxlength="8" placeholder="e.g. 2580" required />
+              </label>
+              <label class="field">
+                <span>PIN Hint (Optional)</span>
+                <input id="setupHintInput" type="text" maxlength="120" placeholder="Hint for yourself..." />
+              </label>
+            </div>
+            <button class="btn primary" type="submit">🔐 Save PIN &amp; Generate Recovery Key</button>
+          </form>
+
+          <div id="recoveryKeyBox" class="recovery-box hidden">
+            <strong>⚠️ Save This Recovery Key Somewhere Safe!</strong>
+            <code id="recoveryKeyText">SL-XXXX-XXXX-XXXX</code>
+            <span class="muted-small">This key is shown once and lets you reset your PIN if you forget it.</span>
+          </div>
+
+          <hr class="sep" />
+
+          <div class="grid-2">
+            <label class="field">
+              <span>Stealth Disguise Name</span>
+              <input id="stealthNameInput" type="text" maxlength="30" placeholder="Private Vault" />
+            </label>
+            <label class="field">
+              <span>Stealth Disguise Icon</span>
+              <select id="stealthIconSelect">
+                <option value="🔒">🔒 Lock</option>
+                <option value="🗄️">🗄️ Archive</option>
+                <option value="📁">📁 Folder</option>
+                <option value="📝">📝 Notes</option>
+                <option value="💼">💼 Work Docs</option>
+                <option value="📊">📊 Reports</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Auto-Lock After Inactivity</span>
+            <select id="autoLockSelect">
+              <option value="0">Never (Locks on browser close)</option>
+              <option value="1">1 Minute</option>
+              <option value="5">5 Minutes (Recommended)</option>
+              <option value="15">15 Minutes</option>
+              <option value="30">30 Minutes</option>
+            </select>
+          </label>
+
+          <div class="row-end">
+            <button id="saveStealthBtn" class="btn secondary" type="button">💾 Save Vault Preferences</button>
+          </div>
+          <div id="vaultSettingsStatus" class="status-text"></div>
+
+          <hr class="sep" />
+
+          <details id="ghostDetails" class="ghost-details">
+            <summary>👻 Advanced Stealth: 2nd-Level "More Private" (Ghost Vault)</summary>
+            <div class="ghost-inner">
+              <p class="muted-small">
+                Completely invisible vault with <strong>no button anywhere on screen</strong>. To unlock, type your secret 4–8 digit passcode directly into the <strong>Search bar</strong> and press <code>Enter</code>.
+              </p>
+
+              <form id="ghostSetupForm" class="stack">
+                <div id="ghostCurrentPinField" class="field hidden">
+                  <span>Current Ghost Passcode</span>
+                  <input id="ghostSetupCurrentPin" type="password" inputmode="numeric" maxlength="8" placeholder="Current passcode" />
+                </div>
+                <label class="field">
+                  <span id="ghostNewPinLabel">Set Ghost Passcode (4–8 digits, different from Vault PIN)</span>
+                  <input id="ghostSetupNewPin" type="password" inputmode="numeric" maxlength="8" placeholder="e.g. 7391" required />
+                </label>
+                <label class="check-card">
+                  <input id="ghostContextMenuCheck" type="checkbox" />
+                  <span>Show in right-click context menu (Default OFF for full stealth)</span>
+                </label>
+                <button class="btn secondary" type="submit">👻 Save Ghost Passcode &amp; Recovery Key</button>
+              </form>
+
+              <div id="ghostRecoveryKeyBox" class="recovery-box hidden">
+                <strong>⚠️ Save Your Ghost Recovery Key!</strong>
+                <code id="ghostRecoveryKeyText">SL-XXXX-XXXX-XXXX</code>
+                <span class="muted-small">Shown once so you can reset your Ghost passcode if forgotten.</span>
+              </div>
+
+              <details class="ghost-recover-details">
+                <summary>Forgot Ghost passcode? Reset with Recovery Key</summary>
+                <form id="ghostRecoverForm" class="stack" style="margin-top:8px;">
+                  <label class="field">
+                    <span>Ghost Recovery Key</span>
+                    <input id="ghostRecoverKeyInput" type="text" placeholder="SL-XXXX-XXXX-XXXX" />
+                  </label>
+                  <label class="field">
+                    <span>New Ghost Passcode (4–8 digits)</span>
+                    <input id="ghostRecoverNewPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="4–8 digits" />
+                  </label>
+                  <button class="btn secondary sm" type="submit">🔑 Reset Ghost Passcode</button>
+                </form>
+              </details>
+
+              <div id="ghostSettingsStatus" class="status-text"></div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Tab 2: Smart Rules & Cropper -->
+        <div id="stab-rules" class="s-panel hidden">
+          <label class="check-card">
+            <input id="autoVaultEnabledCheck" type="checkbox" />
+            <span>Enable Auto-Vault Rules (automatically mark matching links private)</span>
+          </label>
+
+          <label class="field">
+            <span>Auto-Vault Keywords (comma separated)</span>
+            <input id="autoVaultKeywordsInput" type="text" placeholder="confidential, secret, banking, personal" />
+          </label>
+          <div class="preset-row">
+            <span class="muted-small">Quick add:</span>
+            <button class="mini-pill kw-chip" data-kw="confidential" type="button">+ confidential</button>
+            <button class="mini-pill kw-chip" data-kw="secret" type="button">+ secret</button>
+            <button class="mini-pill kw-chip" data-kw="banking" type="button">+ banking</button>
+            <button class="mini-pill kw-chip" data-kw="personal" type="button">+ personal</button>
+            <button class="mini-pill kw-chip" data-kw="finance" type="button">+ finance</button>
+          </div>
+
+          <label class="field">
+            <span>Auto-Vault Domains (comma separated)</span>
+            <textarea id="autoVaultDomainsInput" rows="2" placeholder="e.g. chase.com, mail.proton.me"></textarea>
+          </label>
+
+          <hr class="sep" />
+
+          <label class="check-card">
+            <input id="dedupeStripCheck" type="checkbox" />
+            <span>Smart Duplicate Detection (ignore tracking params like utm_*, fbclid &amp; unify YouTube links)</span>
+          </label>
+
+          <div class="grid-2">
+            <label class="field">
+              <span>Default Crop Aspect Ratio</span>
+              <select id="defaultAspectSelect">
+                <option value="16:9">16 : 9 (Video / Card)</option>
+                <option value="4:3">4 : 3</option>
+                <option value="1:1">1 : 1 (Square)</option>
+                <option value="9:16">9 : 16 (Reels / Shorts)</option>
+                <option value="free">Free Form</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Saved Thumbnail Quality</span>
+              <select id="cropQualitySelect">
+                <option value="0.65">Compact (Smaller size)</option>
+                <option value="0.82">Balanced (Recommended)</option>
+                <option value="0.92">High Quality</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row-end">
+            <button id="saveRulesBtn" class="btn primary" type="button">💾 Save Rules &amp; Capture Settings</button>
+          </div>
+          <div id="rulesSettingsStatus" class="status-text"></div>
+        </div>
+
+        <!-- Tab 3: Backup & History -->
+        <div id="stab-backup" class="s-panel hidden">
+          <div class="info-box">
+            <strong>🔐 Automatic Encrypted Vault Backup</strong>
+            <p class="muted-small">
+              Even when Private Vault or Ghost Vault are locked, their links are encrypted locally with AES-256-GCM + RSA-OAEP before saving to your PC folder or Google Drive. After any browser reset/reinstall, restore the backup and enter your PIN/Passcode to get every private link back in its vault.
+            </p>
+          </div>
+
+          <div class="backup-card">
+            <div class="backup-card-head">
+              <div>
+                <strong>📂 Custom PC Folder Auto-Backup</strong>
+                <div id="localFolderStatus" class="muted-small">No folder selected</div>
+              </div>
+              <button id="chooseLocalFolderBtn" class="btn secondary sm" type="button">📂 Choose Folder</button>
+            </div>
+            <div class="backup-btn-row">
+              <button id="syncLocalFolderBtn" class="btn primary sm hidden" type="button">🔄 Sync Folder Now</button>
+              <button id="restoreLocalFolderBtn" class="btn secondary sm hidden" type="button">📥 Restore from Folder</button>
+              <button id="clearLocalFolderBtn" class="btn danger-soft sm hidden" type="button">✕ Remove</button>
+            </div>
+          </div>
+
+          <div class="backup-card">
+            <div class="backup-card-head">
+              <div>
+                <strong>💻 Background Auto-Save (Downloads\SaveLinks-Backups\)</strong>
+                <div id="downloadsBackupStatus" class="muted-small">Saves automatically even when Library tab is closed</div>
+              </div>
+              <button id="backupDownloadsNowBtn" class="btn secondary sm" type="button">⬇ Save Now</button>
+            </div>
+            <label class="check-card">
+              <input id="autoBackupDownloadsCheck" type="checkbox" />
+              <span>Auto-save encrypted snapshot on changes to Downloads\SaveLinks-Backups\savelinks-latest-backup.json</span>
+            </label>
+          </div>
+
+          <div class="backup-card">
+            <div class="backup-card-head">
+              <div>
+                <strong>☁️ Google Drive Auto-Backup (Chrome &amp; Opera)</strong>
+                <div id="driveConnStatus" class="muted-small">Not connected</div>
+              </div>
+              <button id="driveDisconnectBtn" class="btn danger-soft sm hidden" type="button">Disconnect</button>
+            </div>
+
+            <div id="driveSetupBox" class="stack">
+              <label class="field">
+                <span>Extension Redirect URI (copy for Google Cloud OAuth Client)</span>
+                <div class="copy-row">
+                  <input id="driveRedirectInput" type="text" readonly />
+                  <button id="copyDriveRedirectBtn" class="btn secondary sm" type="button">📋 Copy</button>
+                </div>
+              </label>
+              <label class="field">
+                <span>Google OAuth 2.0 Client ID</span>
+                <input id="googleClientIdInput" type="text" placeholder="123456-abc.apps.googleusercontent.com" />
+              </label>
+              <button id="driveConnectBtn" class="btn primary sm" type="button">☁️ Connect Google Drive</button>
+            </div>
+
+            <div id="driveConnectedBox" class="stack hidden">
+              <label class="check-card">
+                <input id="autoBackupDriveCheck" type="checkbox" />
+                <span>Auto-upload encrypted backup to Google Drive (SaveLinks_Backups) on changes</span>
+              </label>
+              <div class="backup-btn-row">
+                <button id="driveBackupNowBtn" class="btn primary sm" type="button">☁️ Backup to Drive Now</button>
+                <button id="driveRestoreNowBtn" class="btn secondary sm" type="button">📥 Restore from Drive</button>
+              </div>
+            </div>
+          </div>
+
+          <hr class="sep" />
+
+          <div class="backup-card">
+            <strong>📄 Manual File Export / Restore</strong>
+            <label id="includePrivateExportWrap" class="check-card hidden">
+              <input id="includePrivateExportCheck" type="checkbox" />
+              <span>Export unlocked Private Vault links unencrypted (optional — encrypted copy is always included)</span>
+            </label>
+
+            <label id="includeGhostExportWrap" class="check-card hidden">
+              <input id="includeGhostExportCheck" type="checkbox" />
+              <span>Export unlocked Ghost Vault links unencrypted (optional)</span>
+            </label>
+
+            <button id="exportJsonBtn" class="btn secondary full" type="button">⬇ Export Portable File (.json)</button>
+
+            <div class="grid-2">
+              <label class="field">
+                <span>Import / Restore Mode</span>
+                <select id="importModeSelect">
+                  <option value="merge">Merge with existing data</option>
+                  <option value="replace">Replace everything</option>
+                </select>
+              </label>
+              <div class="field">
+                <span>Restore From File</span>
+                <label class="btn secondary full file-btn">
+                  ⬆ Choose Backup (.json)
+                  <input id="importJsonFile" type="file" accept=".json,application/json" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div id="backupStatus" class="status-text"></div>
+
+          <div class="history-wrap">
+            <strong>Backup &amp; Restore History (DD-MM-YYYY)</strong>
+            <div id="backupHistoryList" class="history-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Help & Guide Modal -->
+  <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card xl">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:20px;">📘</span>
+          <div>
+            <h2>SaveLinks Help &amp; Feature Guide</h2>
+            <span class="muted-small">Simple guide to every button, shortcut &amp; safety system</span>
+          </div>
+        </div>
+        <button id="closeHelpModalBtn" class="icon-close" type="button">✕</button>
+      </div>
+
+      <div class="help-search-bar">
+        <input id="helpSearchInput" type="search" placeholder="🔍 Search any feature, button, or shortcut (e.g. crop, mirror, backup, vault, Alt+L)..." />
+      </div>
+
+      <div class="help-layout">
+        <nav id="helpTabsNav" class="help-nav"></nav>
+        <div id="helpContentArea" class="help-content"></div>
+      </div>
+
+      <div class="modal-foot">
+        <span class="muted-small" style="margin-right:auto;">Tip: You can customize browser shortcuts at <code>chrome://extensions/shortcuts</code> or <code>opera://extensions/shortcuts</code>.</span>
+        <button id="doneHelpBtn" class="btn primary" type="button">Got It!</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="library.js"></script>
+</body>
+</html>

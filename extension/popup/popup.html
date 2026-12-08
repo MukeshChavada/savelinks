@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaveLinks</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="../assets/icon32.png" alt="" class="logo" />
+        <div>
+          <h1>SaveLinks</h1>
+          <span class="subtitle">Organize &amp; Play Links</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button id="openHelpBtn" class="icon-pill" type="button" title="Open Help & User Guide">
+          ❓ Help
+        </button>
+        <button id="openLibraryBtn" class="icon-pill" type="button" title="Open Full Folder Library">
+          🗂 Library
+        </button>
+      </div>
+    </header>
+
+    <section id="playerCard" class="player-card hidden">
+      <div class="player-top">
+        <span id="playerFolderBadge" class="badge">📥 Inbox</span>
+        <span id="playerCounter" class="counter">1 / 1</span>
+        <button id="playerStopBtn" class="mini-x" type="button" title="Stop Player">✕</button>
+      </div>
+      <div id="playerTitle" class="player-title">Now Playing</div>
+      <div class="player-controls">
+        <button id="playerPrevBtn" class="ctrl-btn" type="button" title="Previous Link (Alt+Shift+Left)">⏮ Prev</button>
+        <button id="playerNextBtn" class="ctrl-btn primary" type="button" title="Next Link (Alt+Shift+Right)">Next ⏭</button>
+        <button id="playerMirrorBtn" class="ctrl-btn hidden" type="button" title="Switch Backup Link (Alt+Shift+M)">↻ Mirror</button>
+        <button id="playerBrokenBtn" class="ctrl-btn warn" type="button" title="Flag Active Link Broken">⚠</button>
+      </div>
+    </section>
+
+    <div id="dupBanner" class="dup-banner hidden">
+      <div class="dup-text" id="dupText">Already saved</div>
+      <div class="dup-actions">
+        <button id="dupUpdateBtn" class="mini-chip" type="button">Update Image / Mirrors</button>
+        <button id="dupOpenLibBtn" class="mini-chip" type="button">Open Library</button>
+      </div>
+    </div>
+
+    <form id="saveForm" class="save-form">
+      <div class="thumb-section">
+        <div id="thumbBox" class="thumb-box">
+          <img id="thumbPreview" class="hidden" alt="Preview" />
+          <div id="thumbPlaceholder" class="thumb-placeholder">
+            <span>🖼️</span>
+            <small>No preview yet</small>
+          </div>
+        </div>
+        <div class="thumb-actions">
+          <button id="autoThumbBtn" class="chip-btn" type="button" title="Auto-detect thumbnail from page">✨ Auto</button>
+          <button id="fullCaptureBtn" class="chip-btn" type="button" title="Capture full visible screen">📷 Screen</button>
+          <button id="cropPageBtn" class="chip-btn accent" type="button" title="Drag to crop any part of page">✂️ Crop</button>
+          <button id="clearThumbBtn" class="chip-btn" type="button" title="Remove image">✕</button>
+        </div>
+      </div>
+
+      <label class="field">
+        <span>Title</span>
+        <input id="titleInput" type="text" placeholder="Enter title..." required />
+      </label>
+
+      <label class="field">
+        <span>Link URL</span>
+        <input id="urlInput" type="url" placeholder="https://..." required />
+      </label>
+
+      <div class="grid-2">
+        <div class="field">
+          <span class="label-row">
+            <span>Folder</span>
+            <button id="toggleNewFolderBtn" class="link-btn" type="button">+ New</button>
+          </span>
+          <select id="folderSelect"></select>
+        </div>
+        <label class="field">
+          <span>Type</span>
+          <select id="typeSelect">
+            <option value="website">🌐 Website</option>
+            <option value="video">🎬 Video</option>
+            <option value="reel">📱 Reel / Short</option>
+            <option value="image">🖼️ Image</option>
+            <option value="audio">🎵 Audio</option>
+            <option value="book">📚 Book / Doc</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="newFolderRow" class="new-folder-row hidden">
+        <input id="newFolderNameInput" type="text" placeholder="New folder name..." maxlength="60" />
+        <button id="createFolderBtn" class="mini-btn" type="button">Create</button>
+      </div>
+
+      <div id="mediaSourcesBox" class="sources-box hidden">
+        <span class="sources-head">🎥 Detected Media Sources (click to add as mirror):</span>
+        <div id="mediaSourcesChips" class="sources-chips"></div>
+      </div>
+
+      <div class="mirrors-box">
+        <div class="label-row">
+          <span>Backup / Mirror Links <small id="mirrorCountLabel"></small></span>
+          <button id="addMirrorRowBtn" class="link-btn" type="button">+ Add Mirror</button>
+        </div>
+        <div id="mirrorsList" class="mirrors-list"></div>
+      </div>
+
+      <label id="vaultRow" class="vault-toggle hidden">
+        <input id="vaultCheckbox" type="checkbox" />
+        <span id="vaultRowLabel">🔒 Save to Private Vault</span>
+        <span id="autoVaultBadge" class="auto-badge hidden">Auto Rule</span>
+      </label>
+
+      <label id="ghostRow" class="vault-toggle hidden">
+        <input id="ghostCheckbox" type="checkbox" />
+        <span>👻 Save to More Private (Ghost Vault)</span>
+      </label>
+
+      <label class="field">
+        <span>Notes (Optional)</span>
+        <input id="notesInput" type="text" placeholder="Reminder or tag..." />
+      </label>
+
+      <div id="statusMsg" class="status hidden"></div>
+
+      <div class="submit-row">
+        <button id="playFolderBtn" class="btn secondary" type="button" title="Start Link Player on selected folder">▶ Play Folder</button>
+        <button id="saveBtn" class="btn primary" type="submit">Save Link</button>
+      </div>
+    </form>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

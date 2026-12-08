@@ -1,0 +1,79 @@
+{
+  "manifest_version": 3,
+  "name": "SaveLinks — Visual Link Organizer & Link Player",
+  "short_name": "SaveLinks",
+  "version": "1.1.0",
+  "description": "Save links with auto/cropped images into easy folders, attach backup mirror links, protect private links in a PIN vault, and browse with a Next/Prev Link Player.",
+  "icons": {
+    "16": "assets/icon16.png",
+    "32": "assets/icon32.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "action": {
+    "default_title": "SaveLinks — Save Link or Control Player",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "32": "assets/icon32.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "activeTab",
+    "tabs",
+    "scripting",
+    "contextMenus",
+    "alarms",
+    "downloads",
+    "identity"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "commands": {
+    "player-prev": {
+      "suggested_key": {
+        "default": "Alt+Shift+Left"
+      },
+      "description": "Link Player: Go to Previous link in folder"
+    },
+    "player-next": {
+      "suggested_key": {
+        "default": "Alt+Shift+Right"
+      },
+      "description": "Link Player: Go to Next link in folder"
+    },
+    "player-next-mirror": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "Link Player: Switch to next backup/mirror link"
+    },
+    "quick-crop-save": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Crop an image on current page and save link"
+    },
+    "quick-save-page": {
+      "description": "Instant Save current page to last used folder"
+    },
+    "panic-lock-vault": {
+      "description": "Emergency Panic Lock for Private Vault"
+    },
+    "quick-save-ghost": {
+      "description": "Silent Save current page to More Private (Ghost Vault)"
+    },
+    "crop-save-ghost": {
+      "description": "Crop image and silent save to More Private (Ghost Vault)"
+    }
+  }
+}

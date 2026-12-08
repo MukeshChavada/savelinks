@@ -1,0 +1,8 @@
+# Dependencies & secrets
+node_modules/
+.env
+*.log
+
+# Personal notes & other reference folder
+Git and Github Commands.md
+chrome extension (Others project)/
